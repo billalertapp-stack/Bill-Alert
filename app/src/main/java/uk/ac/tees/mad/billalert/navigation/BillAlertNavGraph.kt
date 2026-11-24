@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import uk.ac.tees.mad.billalert.ui.screens.AuthScreen
+import uk.ac.tees.mad.billalert.ui.screens.HomeScreen
 import uk.ac.tees.mad.billalert.ui.screens.SplashScreen
 
 @Composable
@@ -41,7 +42,17 @@ fun BillAlertNavGraph(navController: NavHostController) {
         }
 
         composable(NavRoutes.Home.route) {
-
+            HomeScreen(
+                onAddBill = {
+                    navController.navigate(NavRoutes.AddEditBill.createRoute())
+                },
+                onEditBill = { billId ->
+                    navController.navigate(NavRoutes.AddEditBill.createRoute(billId))
+                },
+                onNavigateToSettings = {
+                    navController.navigate(NavRoutes.Settings.route)
+                }
+            )
         }
 
         // ✅ Argument passing: billId passed via nav arg, nullable
