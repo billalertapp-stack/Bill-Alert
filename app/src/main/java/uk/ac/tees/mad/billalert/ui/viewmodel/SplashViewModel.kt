@@ -3,6 +3,7 @@ package uk.ac.tees.mad.billalert.ui.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.jan.supabase.gotrue.SessionStatus
 import io.github.jan.supabase.gotrue.auth
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,46 +46,27 @@ class SplashViewModel : ViewModel() {
     private fun checkSession() {
         viewModelScope.launch {
 
-            delay(1500)
+            delay(2000)
+            SupabaseClientProvider.client.auth.sessionStatus.collect { status ->
 
-            try {
+                when (status) {
 
-                Log.d(TAG, "========== SPLASH CHECK ==========")
-
-                val auth = SupabaseClientProvider.client.auth
-
-                val user = auth.currentUserOrNull()
-                val session = auth.currentSessionOrNull()
-
-                Log.d(TAG, "Current User    : $user")
-                Log.d(TAG, "Current Session : $session")
-
-                if (session != null) {
-
-                    Log.d(TAG, "ACCESS TOKEN:")
-                    Log.d(TAG, session.accessToken)
-
-                    Log.d(TAG, "REFRESH TOKEN:")
-                    Log.d(TAG, session.refreshToken)
-
-                    Log.d(TAG, "USER ID:")
-                    Log.d(TAG, session.user?.id ?: "NULL")
-                }
-
-                _uiState.value =
-                    if (session != null) {
-                        Log.d(TAG, "User is authenticated")
-                        SplashUiState.Authenticated
-                    } else {
-                        Log.d(TAG, "Session is NULL")
-                        SplashUiState.Unauthenticated
+                    is SessionStatus.LoadingFromStorage -> {
+                        _uiState.value = SplashUiState.Loading
                     }
 
-            } catch (e: Exception) {
+                    is SessionStatus.Authenticated -> {
+                        Log.d("AUTH", "Authenticated")
+                        _uiState.value = SplashUiState.Authenticated
+                    }
 
-                Log.e(TAG, "Session check failed", e)
+                    is SessionStatus.NotAuthenticated -> {
+                        Log.d("AUTH", "Not Authenticated")
+                        _uiState.value = SplashUiState.Unauthenticated
+                    }
 
-                _uiState.value = SplashUiState.Unauthenticated
+                    else -> {}
+                }
             }
         }
     }
