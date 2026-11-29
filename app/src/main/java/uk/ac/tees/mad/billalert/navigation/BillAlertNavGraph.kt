@@ -6,6 +6,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import uk.ac.tees.mad.billalert.ui.screens.AddEditBillScreen
 import uk.ac.tees.mad.billalert.ui.screens.AuthScreen
 import uk.ac.tees.mad.billalert.ui.screens.HomeScreen
 import uk.ac.tees.mad.billalert.ui.screens.SplashScreen
@@ -67,7 +68,10 @@ fun BillAlertNavGraph(navController: NavHostController) {
             )
         ) { backStackEntry ->
             val billId = backStackEntry.arguments?.getString(NavRoutes.AddEditBill.ARG_BILL_ID)
-
+            AddEditBillScreen(
+                billId = billId,
+                onNavigateBack = { navController.popBackStack() }
+            )
         }
 
         composable(NavRoutes.Settings.route) {
