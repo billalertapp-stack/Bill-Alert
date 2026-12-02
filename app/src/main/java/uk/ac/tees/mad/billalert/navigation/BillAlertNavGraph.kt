@@ -9,6 +9,7 @@ import androidx.navigation.navArgument
 import uk.ac.tees.mad.billalert.ui.screens.AddEditBillScreen
 import uk.ac.tees.mad.billalert.ui.screens.AuthScreen
 import uk.ac.tees.mad.billalert.ui.screens.HomeScreen
+import uk.ac.tees.mad.billalert.ui.screens.SettingsScreen
 import uk.ac.tees.mad.billalert.ui.screens.SplashScreen
 
 @Composable
@@ -75,7 +76,14 @@ fun BillAlertNavGraph(navController: NavHostController) {
         }
 
         composable(NavRoutes.Settings.route) {
-
+            SettingsScreen(
+                onLogout = {
+                    navController.navigate(NavRoutes.Auth.route) {
+                        popUpTo(NavRoutes.Home.route) { inclusive = true }
+                    }
+                },
+                onNavigateBack = { navController.popBackStack() }
+            )
         }
     }
 }
