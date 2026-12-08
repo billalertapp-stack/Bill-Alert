@@ -19,6 +19,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import uk.ac.tees.mad.billalert.data.model.Bill
 import uk.ac.tees.mad.billalert.data.model.BillCategory
 import uk.ac.tees.mad.billalert.ui.components.BillCard
+import uk.ac.tees.mad.billalert.ui.components.RequestNotificationPermission
 import uk.ac.tees.mad.billalert.ui.theme.BillAlertTheme
 import uk.ac.tees.mad.billalert.ui.viewmodel.HomeUiState
 import uk.ac.tees.mad.billalert.ui.viewmodel.HomeViewModel
@@ -31,6 +32,9 @@ fun HomeScreen(
     onNavigateToSettings: () -> Unit,
     viewModel: HomeViewModel = viewModel()
 ) {
+    // Inside HomeScreen composable, replace LaunchedEffect:
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { viewModel.init(context) }
     val uiState by viewModel.uiState.collectAsState()
 
     HomeContent(
@@ -51,6 +55,8 @@ fun HomeContent(
     onMarkPaid: (String, Boolean) -> Unit,
     onNavigateToSettings: () -> Unit
 ) {
+
+    RequestNotificationPermission()
     val tabs = listOf("All", "Pending", "Paid")
     var selectedTab by remember { mutableStateOf(0) }
 
@@ -59,11 +65,6 @@ fun HomeContent(
         2    -> uiState.bills.filter { it.isPaid }
         else -> uiState.bills
     }
-
-    // Inside HomeScreen composable, replace LaunchedEffect:
-    val context = LocalContext.current
-
-    LaunchedEffect(Unit) { viewModel.init(context) }
 
     val pendingCount = uiState.bills.count { !it.isPaid }
 
