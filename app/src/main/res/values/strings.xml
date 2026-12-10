@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Bill Alert</string>
+    <string name="notification_channel_desc">Reminders for your upcoming bill payments</string>
 </resources>
