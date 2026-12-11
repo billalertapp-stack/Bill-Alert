@@ -125,7 +125,7 @@ fun AddEditBillContent(
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(bill.title, fontWeight = FontWeight.SemiBold)
-                            Text("₹%.2f · Due: ${bill.dueDate}".format(bill.amount))
+                            Text("$%.2f · Due: ${bill.dueDate}".format(bill.amount))
                             Text(bill.category.displayName())
                         }
                     }
@@ -218,12 +218,12 @@ fun AddEditBillContent(
             OutlinedTextField(
                 value = if (bill.amount == 0.0) "" else bill.amount.toString(),
                 onValueChange = onAmountChange,
-                label = { Text("Amount (₹) *") },
+                label = { Text("Amount ($) *") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
-                prefix = { Text("₹") }
+                prefix = { Text("$") }
             )
 
             // Due date — calendar picker

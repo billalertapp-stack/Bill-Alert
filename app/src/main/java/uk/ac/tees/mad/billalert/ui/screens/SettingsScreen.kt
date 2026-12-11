@@ -1,5 +1,4 @@
 package uk.ac.tees.mad.billalert.ui.screens
-
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -15,9 +14,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.workDataOf
+import uk.ac.tees.mad.billalert.BuildConfig
+import uk.ac.tees.mad.billalert.data.model.Bill
+import uk.ac.tees.mad.billalert.data.model.BillCategory
+import uk.ac.tees.mad.billalert.notification.BillReminderWorker
 import uk.ac.tees.mad.billalert.ui.theme.BillAlertTheme
 import uk.ac.tees.mad.billalert.ui.viewmodel.SettingsUiState
 import uk.ac.tees.mad.billalert.ui.viewmodel.SettingsViewModel
+import java.time.LocalDate
+import java.util.concurrent.TimeUnit
 
 @Composable
 fun SettingsScreen(
@@ -49,6 +57,7 @@ fun SettingsContent(
     onLogout: () -> Unit,
     onNavigateBack: () -> Unit
 ) {
+    val context = LocalContext.current
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showCacheDialog  by remember { mutableStateOf(false) }
 
@@ -149,6 +158,38 @@ fun SettingsContent(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(start = 4.dp, bottom = 4.dp, top = 8.dp)
             )
+
+            Divider()
+
+            // Temporary debug button in SettingsContent (remove before submission)
+            if (BuildConfig.DEBUG) {
+                Button(onClick = {
+                    val testBill = Bill(
+                        id = "test-123",
+                        userId = "",
+                        title = "Test Electricity Bill",
+                        category = BillCategory.ELECTRICITY,
+                        amount = 1200.0,
+                        dueDate = LocalDate.now().plusDays(1).toString(),
+                        reminderDays = 0,  // 0 days before = fires today
+                        isPaid = false
+                    )
+                    // Schedule with 10 second delay for testing
+                    val data = workDataOf(
+                        BillReminderWorker.KEY_BILL_TITLE  to testBill.title,
+                        BillReminderWorker.KEY_BILL_AMOUNT to testBill.amount,
+                        BillReminderWorker.KEY_DUE_DATE    to testBill.dueDate,
+                        BillReminderWorker.KEY_BILL_ID     to testBill.id
+                    )
+                    val request = OneTimeWorkRequestBuilder<BillReminderWorker>()
+                        .setInitialDelay(10, TimeUnit.SECONDS)
+                        .setInputData(data)
+                        .build()
+                    WorkManager.getInstance(context).enqueue(request)
+                }) {
+                    Text("Test Notification (10s)")
+                }
+            }
 
             // Logout
             SettingsClickItem(

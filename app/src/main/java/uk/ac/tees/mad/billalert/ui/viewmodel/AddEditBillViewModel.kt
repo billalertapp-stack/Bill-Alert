@@ -1,10 +1,13 @@
 package uk.ac.tees.mad.billalert.ui.viewmodel
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.jan.supabase.gotrue.auth
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import uk.ac.tees.mad.billalert.core.SupabaseClientProvider
 import uk.ac.tees.mad.billalert.data.model.Bill
 import uk.ac.tees.mad.billalert.data.model.BillCategory
 import uk.ac.tees.mad.billalert.data.repository.BillRepository
@@ -60,7 +63,12 @@ class AddEditBillViewModel(
                 if (isEditMode) {
                     repo.updateBill(bill)
                 } else {
-                    val newBill = bill.copy(id = UUID.randomUUID().toString())
+                    val newBill = bill.copy(
+                        id       = UUID.randomUUID().toString(),
+                        userId   = SupabaseClientProvider.client.auth.currentUserOrNull()?.id ?: return@launch,
+                        category = bill.category,   // explicit — no default fallback
+                        isPaid   = false
+                    )
                     repo.insertBill(newBill)
                     NotificationScheduler.schedule(context, newBill)
                     _uiState.update { it.copy(bill = newBill) }
@@ -68,6 +76,7 @@ class AddEditBillViewModel(
                 NotificationScheduler.schedule(context, _uiState.value.bill)
                 _uiState.update { it.copy(isLoading = false, isSaved = true) }
             } catch (e: Exception) {
+                Log.e("Add Bill", e.message.toString())
                 _uiState.update { it.copy(isLoading = false, errorMessage = e.message) }
             }
         }

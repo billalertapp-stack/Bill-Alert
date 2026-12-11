@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import uk.ac.tees.mad.billalert.core.SupabaseClientProvider
+import uk.ac.tees.mad.billalert.data.repository.UserRepository
 
 sealed class AuthUiState {
     data object Idle    : AuthUiState()
@@ -46,6 +47,12 @@ class AuthViewModel : ViewModel() {
                     this.email    = email.trim()
                     this.password = password
                 }
+                _uiState.value = AuthUiState.Success
+                SupabaseClientProvider.client.auth.signUpWith(Email) {
+                    this.email    = email.trim()
+                    this.password = password
+                }
+                UserRepository().createUserRecord()   // ← add this line
                 _uiState.value = AuthUiState.Success
             } catch (e: Exception) {
                 _uiState.value = AuthUiState.Error(e.message ?: "Registration failed")

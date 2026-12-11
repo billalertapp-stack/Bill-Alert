@@ -8,6 +8,7 @@ import io.github.jan.supabase.realtime.postgresChangeFlow
 import io.github.jan.supabase.realtime.realtime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.serialization.json.Json
 import uk.ac.tees.mad.billalert.core.Constants
 import uk.ac.tees.mad.billalert.core.SupabaseClientProvider
 import uk.ac.tees.mad.billalert.data.model.Bill
@@ -29,6 +30,12 @@ class BillRepository {
     }
 
     // ── Insert a new bill ──────────────────────────────────────────────────────
+    // BillRepository.kt — add at top of class
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true          // ← key fix: sends isPaid=false, category enum value
+    }
+
     suspend fun insertBill(bill: Bill) {
         val withUser = bill.copy(userId = currentUserId())
         client.postgrest[Constants.TABLE_BILLS].insert(withUser)
