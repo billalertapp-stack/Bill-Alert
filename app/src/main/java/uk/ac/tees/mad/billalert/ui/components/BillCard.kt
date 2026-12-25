@@ -104,7 +104,7 @@ fun BillCard(
 
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text  = "₹%.2f".format(bill.amount),
+                    text  = "£%.2f".format(bill.amount),
                     fontWeight = FontWeight.Bold,
                     fontSize   = 16.sp,
                     color      = MaterialTheme.colorScheme.onSurface

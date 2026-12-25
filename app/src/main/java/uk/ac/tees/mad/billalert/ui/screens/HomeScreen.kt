@@ -170,7 +170,7 @@ fun BillSummaryBanner(bills: List<Bill>) {
             Column {
                 Text("Total Due", color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.75f),
                     style = MaterialTheme.typography.bodyMedium)
-                Text("₹%.2f".format(total),
+                Text("£%.2f".format(total),
                     color = androidx.compose.ui.graphics.Color.White,
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold)

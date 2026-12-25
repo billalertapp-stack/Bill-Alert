@@ -31,7 +31,7 @@ class BillReminderWorker(
         val notification = NotificationCompat.Builder(context, Constants.NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle("Bill Due: $title")
-            .setContentText("₹%.2f due on %s".format(amount, due))
+            .setContentText("£%.2f due on %s".format(amount, due))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .build()
